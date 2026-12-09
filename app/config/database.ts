@@ -3,6 +3,8 @@ import pg from "pg";
 
 const { Pool } = pg;
 
+
+// SQL (PG) connection 
 const pool = new Pool({
   host: process.env.DB_HOST,
   port: Number(process.env.DB_PORT || 5432),
