@@ -1,5 +1,8 @@
 import rateLimit from "express-rate-limit";
 
+
+
+/// golobal rate limiter middleware
 export const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 200,
@@ -11,6 +14,8 @@ export const globalLimiter = rateLimit({
   },
 });
 
+
+/// authentication rate limiter middleware
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
