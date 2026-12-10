@@ -72,16 +72,16 @@ Build a production-grade API Gateway and Developer Platform inspired by Kong and
 
 ## Phase 4 — API Key Management
 
-- [ ] Generate API keys securely
-- [ ] Store hashed API keys
-- [ ] Validate API keys
-- [ ] Associate keys with developers and organizations
-- [ ] Set API key permissions and scopes
-- [ ] Implement key expiration
-- [ ] Implement key revocation
-- [ ] Implement key rotation
-- [ ] Add IP allowlisting
-- [ ] Separate development and production keys
+- [x] Generate API keys securely
+- [x] Store hashed API keys
+- [x] Validate API keys
+- [x] Associate keys with developers and organizations
+- [x] Set API key permissions and scopes
+- [x] Implement key expiration
+- [x] Implement key revocation
+- [x] Implement key rotation
+- [x] Add IP allowlisting
+- [x] Separate development and production keys
 
 ## Phase 5 — API Gateway Core
 

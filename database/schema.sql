@@ -141,3 +141,27 @@ CREATE TABLE IF NOT EXISTS api_health (
 
 CREATE INDEX IF NOT EXISTS idx_api_health_api_id ON api_health(api_id);
 CREATE INDEX IF NOT EXISTS idx_api_health_checked_at ON api_health(checked_at);
+
+CREATE TABLE IF NOT EXISTS api_keys (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  organization_id UUID REFERENCES organizations(id) ON DELETE CASCADE,
+  name VARCHAR(255) NOT NULL,
+  key_prefix VARCHAR(20) NOT NULL,
+  key_hash VARCHAR(255) NOT NULL,
+  scopes TEXT[] DEFAULT '{}',
+  environments TEXT[] DEFAULT '{}',
+  ip_allowlist TEXT[] DEFAULT '{}',
+  expires_at TIMESTAMP NULL,
+  last_used_at TIMESTAMP NULL,
+  usage_count INTEGER DEFAULT 0,
+  is_active BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW(),
+  revoked_at TIMESTAMP NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_api_keys_user_id ON api_keys(user_id);
+CREATE INDEX IF NOT EXISTS idx_api_keys_organization_id ON api_keys(organization_id);
+CREATE INDEX IF NOT EXISTS idx_api_keys_key_hash ON api_keys(key_hash);
+CREATE INDEX IF NOT EXISTS idx_api_keys_is_active ON api_keys(is_active);

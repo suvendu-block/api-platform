@@ -11,6 +11,7 @@ import organizationSettingsRoutes from './app/module/organization/organization-s
 import apiRoutes from './app/module/api/api.routes.ts';
 import auditLogRoutes from './app/module/audit-logs/audit-log.routes.ts';
 import apiHealthRoutes from './app/module/api-health/api-health.routes.ts';
+import apiKeyRoutes from './app/module/api-keys/api-key.routes.ts';
 import { errorHandler } from './app/middleware/ErrorHandler.ts';
 import { logger } from './app/config/logger.ts';
 import { auditLogger } from './app/middleware/auditLogger.ts';
@@ -42,6 +43,7 @@ app.use("/organizations/:organizationId/settings", organizationSettingsRoutes);
 app.use("/apis", apiRoutes);
 app.use("/audit-logs", auditLogRoutes);
 app.use("/apis/:apiId/health", apiHealthRoutes);
+app.use("/api-keys", apiKeyRoutes);
 
 app.use(errorHandler);
 
