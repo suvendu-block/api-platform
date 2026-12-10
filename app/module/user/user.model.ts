@@ -5,6 +5,7 @@ export interface User {
   name: string;
   email: string;
   password_hash: string;
+  role: string;
   is_active: boolean;
   email_verified_at: Date | null;
   created_at: Date;

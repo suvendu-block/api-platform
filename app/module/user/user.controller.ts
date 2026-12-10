@@ -1,12 +1,13 @@
 
 import type { Request, Response, NextFunction } from "express";
 import { z } from "zod";
-import * as userService from "./user.service.js";
+import * as userService from "./user.service.ts";
 import {
   registerUserSchema,
   updateUserSchema,
   changePasswordSchema,
   userIdSchema,
+  loginUserSchema,
 } from "./user.validators.js";
 
 // Validate request against a Zod schema; returns false and sends 400 if invalid
@@ -133,6 +134,33 @@ export async function changePassword(
     return res.status(200).json({
       success: true,
       message: "Password changed successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// Login User
+export async function loginUser(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    if (!validateRequest(loginUserSchema, { body: req.body }, res)) return;
+
+    const { user, tokens } = await userService.loginUser(
+      req.body.email,
+      req.body.password
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Login successful",
+      data: {
+        user,
+        tokens,
+      },
     });
   } catch (error) {
     next(error);

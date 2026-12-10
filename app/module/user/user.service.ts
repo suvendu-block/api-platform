@@ -1,14 +1,21 @@
 
-import * as userRepository from "./user.model.js";
+import * as userRepository from "./user.model.ts";
 import type {
   User,
   CreateUserInput,
   UpdateUserInput,
-} from "./user.model.js";
+} from "./user.model.ts";
 
-import bcrypt from "bcryptjs";
-import { AppError } from "../../../packages/shared/utils/AppError.ts";
-import { HTTP_STATUS } from "../../../packages/shared/constants/httpStatus.ts";
+import { hashPassword, comparePassword } from "../../../packages/shared/utils/password.js";
+import { generateAccessToken, generateRefreshToken } from "../../../packages/shared/utils/jwt.js";
+import { AppError } from "../../../packages/shared/utils/AppError.js";
+import { HTTP_STATUS } from "../../../packages/shared/constants/httpStatus.js";
+
+
+interface AuthTokens {
+  accessToken: string;
+  refreshToken: string;
+}
 
 
 // Register User
@@ -26,7 +33,7 @@ export async function registerUser(
     throw new AppError("Email already registered", HTTP_STATUS.CONFLICT);
   }
 
-  const password_hash = await bcrypt.hash(input.password, 12);
+  const password_hash = await hashPassword(input.password);
 
   const user = await userRepository.createUser({
     name: input.name,
@@ -37,6 +44,45 @@ export async function registerUser(
   const { password_hash: _, ...safeUser } = user;
 
   return safeUser;
+}
+
+
+// Login User
+export async function loginUser(
+  email: string,
+  password: string
+): Promise<{ user: Omit<User, "password_hash">; tokens: AuthTokens }> {
+
+  const user = await userRepository.findUserByEmail(email);
+
+  if (!user) {
+    throw new AppError("Invalid email or password", HTTP_STATUS.UNAUTHORIZED);
+  }
+
+  const isPasswordValid = await comparePassword(password, user.password_hash);
+
+  if (!isPasswordValid) {
+    throw new AppError("Invalid email or password", HTTP_STATUS.UNAUTHORIZED);
+  }
+
+  if (!user.is_active) {
+    throw new AppError("Account is deactivated", HTTP_STATUS.FORBIDDEN);
+  }
+
+  const payload = {
+    sub: user.id,
+    email: user.email,
+    role: user.role,
+  };
+
+  const tokens: AuthTokens = {
+    accessToken: generateAccessToken(payload),
+    refreshToken: generateRefreshToken(payload),
+  };
+
+  const { password_hash: _, ...safeUser } = user;
+
+  return { user: safeUser, tokens };
 }
 
 
@@ -122,7 +168,7 @@ export async function changePassword(
     throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);
   }
 
-  const isPasswordValid = await bcrypt.compare(
+  const isPasswordValid = await comparePassword(
     currentPassword,
     user.password_hash
   );
@@ -131,7 +177,7 @@ export async function changePassword(
     throw new AppError("Current password is incorrect", HTTP_STATUS.BAD_REQUEST);
   }
 
-  const password_hash = await bcrypt.hash(newPassword, 12);
+  const password_hash = await hashPassword(newPassword);
 
   const updatedUser = await userRepository.updateUser(id, {
     password_hash,

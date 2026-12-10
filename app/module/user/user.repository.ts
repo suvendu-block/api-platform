@@ -1,9 +1,9 @@
-import pool from "../../config/database.js";
+import pool from "../../config/database.ts";
 import type {
   User,
   CreateUserInput,
   UpdateUserInput,
-} from "./user.model.js";
+} from "./user.model.ts";
 
 
 

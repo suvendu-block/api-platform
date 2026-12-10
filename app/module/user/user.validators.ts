@@ -35,3 +35,12 @@ export const userIdSchema = z.object({
     id: z.string().uuid(),
   }),
 });
+
+// Login User
+export const loginUserSchema = z.object({
+  body: z.object({
+    email: z.string().trim().email().max(255),
+
+    password: z.string().min(1),
+  }).strict(),
+});

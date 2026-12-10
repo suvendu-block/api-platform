@@ -1,21 +1,15 @@
 import type { Request, Response, NextFunction } from "express";
-import jwt from "jsonwebtoken";
-
-interface AccessTokenPayload {
-  sub: string;
-  role?: string;
-}
-
+import { verifyAccessToken } from "../../packages/shared/utils/jwt.js";
 
 
 /// authenticate 
 export interface AuthenticatedRequest extends Request {
   user?: {
     id: string;
+    email: string;
     role?: string;
   };
 }
-
 
 
 /// Authenticate middleware
@@ -49,12 +43,9 @@ export function authenticate(
 
 
     // decoded for the access token
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_ACCESS_SECRET!
-    ) as AccessTokenPayload;
+    const decoded = verifyAccessToken(token);
 
-    
+
     // Check if the decoded payload has a valid user ID
     if (typeof decoded.sub !== "string" || !decoded.sub) {
       return res.status(401).json({
@@ -65,6 +56,7 @@ export function authenticate(
 
     req.user = {
       id: decoded.sub,
+      email: decoded.email ?? "",
       role: decoded.role,
     };
 

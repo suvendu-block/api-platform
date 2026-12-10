@@ -1,21 +1,18 @@
-
-import bcrypt from "bcryptjs";
-
-const SALT_ROUNDS = 12;
+import { hash, verify } from "@node-rs/argon2";
 
 
-/// Hashes a password using bcrypt with a specified number of salt rounds.
+/// Hashes a password using Argon2id.
 export async function hashPassword(
   password: string
 ): Promise<string> {
-  return bcrypt.hash(password, SALT_ROUNDS);
+  return hash(password);
 }
 
 
-/// Compares a plain text password with a hashed password using bcrypt.
+/// Compares a plain text password with an Argon2id hash.
 export async function comparePassword(
   password: string,
   hashedPassword: string
 ): Promise<boolean> {
-  return bcrypt.compare(password, hashedPassword);
+  return verify(hashedPassword, password);
 }
