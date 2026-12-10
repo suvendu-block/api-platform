@@ -7,29 +7,69 @@ Build a production-grade API Gateway and Developer Platform inspired by Kong and
 ## Technology Stack
 
 - Language: TypeScript
-- Runtime: Node.js
+- Runtime: Node.js (Bun)
 - Framework: Express
 - Gateway Engine: Custom Node.js HTTP reverse proxy
 - Database: PostgreSQL
-- ORM: Prisma
-- Run time : Bun 
+- ORM: Raw SQL (pg)
 - Cache: Redis
 - Message Broker: RabbitMQ
 - Background Jobs: BullMQ
 - Search: OpenSearch
 - Authentication: JWT + OAuth 2.0
 - Validation: Zod
-- Testing: Bun test / Supertest
+- Testing: Playwright
 - Load Testing: k6
 - Containers: Docker
 - Orchestration: Kubernetes
 - Cloud: AWS
-- API Documention : Swgger
+- API Documentation: Swagger/OpenAPI
 - CI/CD: GitHub Actions
 - Infrastructure as Code: Terraform
 - Monitoring: Prometheus + Grafana
 - Tracing: OpenTelemetry
 - Logging: Pino
+- Password Hashing: Argon2id (@node-rs/argon2)
+
+---
+
+## Project Structure (Monorepo)
+
+```
+api-platform/
+├── apps/
+│   ├── control-plane/          # Authentication, users, orgs, API management, API keys
+│   │   ├── src/
+│   │   │   ├── modules/
+│   │   │   │   ├── user/           # User registration, login, profile, password
+│   │   │   │   ├── organization/   # Organization CRUD, settings
+│   │   │   │   ├── api/            # API registration, versions, endpoints, docs
+│   │   │   │   ├── api-keys/       # API key generation, validation, rotation
+│   │   │   │   ├── api-health/     # API health checking
+│   │   │   │   └── audit-logs/     # Audit trail for all API requests
+│   │   │   ├── middleware/         # Auth, RBAC, rate limiting, logging, error handling
+│   │   │   ├── routes/             # Express route definitions
+│   │   │   └── config/             # App configuration
+│   ├── gateway/                  # API Gateway - reverse proxy, route resolution
+│   ├── worker/                   # Background jobs - analytics, webhooks, billing
+│   └── developer-portal/         # Developer dashboard frontend
+├── packages/
+│   ├── shared/                   # Shared utilities (AppError, password, JWT, constants)
+│   ├── database/                 # PostgreSQL connection pool
+│   └── logger/                   # Pino logger configuration
+├── infrastructure/
+│   ├── docker/                   # Dockerfiles, docker-compose
+│   ├── ci/                       # GitHub Actions workflows
+│   ├── k8s/                      # Kubernetes manifests
+│   └── terraform/                # Infrastructure as Code
+├── database/
+│   └── schema.sql                # Database schema
+├── server.ts                     # Control plane entry point
+├── test/                         # Playwright integration tests
+├── package.json
+├── bun.lock
+└── tsconfig.json
+```
 
 ---
 

@@ -1,6 +1,6 @@
 {
   "name": "api-platform",
-  "module": "index.ts",
+  "module": "server.ts",
   "type": "module",
   "private": true,
   "scripts": {

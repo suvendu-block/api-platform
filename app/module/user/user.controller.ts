@@ -1,32 +1,6 @@
 
 import type { Request, Response, NextFunction } from "express";
-import { z } from "zod";
-import * as userService from "./user.service.ts";
-import {
-  registerUserSchema,
-  updateUserSchema,
-  changePasswordSchema,
-  userIdSchema,
-  loginUserSchema,
-} from "./user.validators.js";
-
-// Validate request against a Zod schema; returns false and sends 400 if invalid
-function validateRequest(
-  schema: z.ZodType<any>,
-  input: unknown,
-  res: Response
-): boolean {
-  const result = schema.safeParse(input);
-  if (!result.success) {
-    res.status(400).json({
-      success: false,
-      message: "Validation error",
-      errors: result.error.issues,
-    });
-    return false;
-  }
-  return true;
-}
+import * as userService from "./user.service.js";
 
 // Register User
 export async function registerUser(
@@ -35,8 +9,6 @@ export async function registerUser(
   next: NextFunction
 ) {
   try {
-    if (!validateRequest(registerUserSchema, { body: req.body }, res)) return;
-
     const user = await userService.registerUser(req.body);
 
     return res.status(201).json({
@@ -56,9 +28,9 @@ export async function getUserById(
   next: NextFunction
 ) {
   try {
-    if (!validateRequest(userIdSchema, { params: req.params }, res)) return;
-
-    const user = await userService.getUserById(req.params.id as string);
+    const user = await userService.getUserById(
+      req.params.id as string
+    );
 
     return res.status(200).json({
       success: true,
@@ -77,9 +49,6 @@ export async function updateUser(
   next: NextFunction
 ) {
   try {
-    if (!validateRequest(userIdSchema, { params: req.params }, res)) return;
-    if (!validateRequest(updateUserSchema, { body: req.body }, res)) return;
-
     const user = await userService.updateUser(
       req.params.id as string,
       req.body
@@ -102,8 +71,6 @@ export async function deleteUser(
   next: NextFunction
 ) {
   try {
-    if (!validateRequest(userIdSchema, { params: req.params }, res)) return;
-
     await userService.deleteUser(req.params.id as string);
 
     return res.status(200).json({
@@ -122,9 +89,6 @@ export async function changePassword(
   next: NextFunction
 ) {
   try {
-    if (!validateRequest(userIdSchema, { params: req.params }, res)) return;
-    if (!validateRequest(changePasswordSchema, { body: req.body }, res)) return;
-
     await userService.changePassword(
       req.params.id as string,
       req.body.currentPassword,
@@ -140,27 +104,21 @@ export async function changePassword(
   }
 }
 
-// Login User
+
+// login user 
 export async function loginUser(
   req: Request,
   res: Response,
   next: NextFunction
 ) {
   try {
-    if (!validateRequest(loginUserSchema, { body: req.body }, res)) return;
-
-    const { user, tokens } = await userService.loginUser(
-      req.body.email,
-      req.body.password
-    );
+    const { email, password } = req.body;
+    const user = await userService.loginUser(email, password);
 
     return res.status(200).json({
       success: true,
-      message: "Login successful",
-      data: {
-        user,
-        tokens,
-      },
+      message: "User logged in successfully",
+      data: user,
     });
   } catch (error) {
     next(error);

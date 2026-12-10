@@ -4,17 +4,17 @@ import helmet from "helmet";
 import cors from "cors";
 import rateLimit from "express-rate-limit";
 import pinoHttp from "pino-http";
-import pool from '../api platform/app/config/database.ts';
-import userRoutes from './app/routes/user.routes.ts';
-import organizationRoutes from './app/module/organization/organization.routes.ts';
-import organizationSettingsRoutes from './app/module/organization/organization-settings.routes.ts';
-import apiRoutes from './app/module/api/api.routes.ts';
-import auditLogRoutes from './app/module/audit-logs/audit-log.routes.ts';
-import apiHealthRoutes from './app/module/api-health/api-health.routes.ts';
-import apiKeyRoutes from './app/module/api-keys/api-key.routes.ts';
-import { errorHandler } from './app/middleware/ErrorHandler.ts';
-import { logger } from './app/config/logger.ts';
-import { auditLogger } from './app/middleware/auditLogger.ts';
+import pool from "./packages/database/src/connection.ts";
+import userRoutes from "./apps/control-plane/src/routes/user.routes.ts";
+import organizationRoutes from "./apps/control-plane/src/routes/organization.routes.ts";
+import organizationSettingsRoutes from "./apps/control-plane/src/routes/organization-settings.routes.ts";
+import apiRoutes from "./apps/control-plane/src/routes/api.routes.ts";
+import auditLogRoutes from "./apps/control-plane/src/routes/audit-logs.routes.ts";
+import apiHealthRoutes from "./apps/control-plane/src/routes/api-health.routes.ts";
+import apiKeyRoutes from "./apps/control-plane/src/routes/api-keys.routes.ts";
+import { errorHandler } from "./apps/control-plane/src/middleware/ErrorHandler.ts";
+import { logger } from "./packages/logger/src/logger.ts";
+import { auditLogger } from "./apps/control-plane/src/middleware/auditLogger.ts";
 
 
 dotenv.config();
