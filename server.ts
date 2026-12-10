@@ -6,6 +6,7 @@ import rateLimit from "express-rate-limit";
 import pinoHttp from "pino-http";
 import pool from '../api platform/app/config/database.ts';
 import userRoutes from './app/routes/user.routes.ts';
+import organizationRoutes from './app/module/organization/organization.routes.ts';
 import { errorHandler } from './app/middleware/ErrorHandler.ts';
 import { logger } from './app/config/logger.ts';
 
@@ -30,6 +31,7 @@ const apiLimiter = rateLimit({
 });
 
 app.use("/users", apiLimiter, userRoutes);
+app.use("/organizations", organizationRoutes);
 
 app.use(errorHandler);
 

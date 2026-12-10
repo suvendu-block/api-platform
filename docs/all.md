@@ -35,19 +35,20 @@ Build a production-grade API Gateway and Developer Platform inspired by Kong and
 
 ## Phase 1 — Foundation & Authentication
 
-- [ ] Initialize TypeScript + ExpressJS project
-- [ ] Configure PostgreSQL + Prisma
-- [ ] Create project folder architecture
-- [ ] Build user registration and login
-- [ ] Implement JWT access tokens
-- [ ] Implement refresh token rotation
-- [ ] Add password hashing with Argon2
-- [ ] Add authentication guards and middleware
-- [ ] Implement logout and session management
-- [ ] Add request validation and centralized error handling
+- [x] Initialize TypeScript + ExpressJS project
+- [x] Configure PostgreSQL + Prisma
+- [x] Create project folder architecture
+- [x] Build user registration and login
+- [x] Implement JWT access tokens
+- [x] Implement refresh token rotation
+- [x] Add password hashing with Argon2
+- [x] Add authentication guards and middleware
+- [x] Implement logout and session management
+- [x] Add request validation and centralized error handling
 
 ## Phase 2 — Organization & Access Control
 
+- [ ] Create organization management
 - [ ] Create organization management
 - [ ] Add organization member invitations
 - [ ] Implement multi-tenant architecture
