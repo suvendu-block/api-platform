@@ -1,10 +1,10 @@
 import { Router } from "express";
-import * as userController from "../module/user/user.controller.js";
-import * as refreshTokenController from "../module/user/refresh-token.controller.js";
-import { authenticate } from "../middleware/authenticate.js";
-import { authorize } from "../middleware/authorization.js";
-import { ROLES } from "../../packages/shared/constants/role.js";
-import { authLimiter } from "../middleware/rateLimmter.js";
+import * as userController from "../module/user/user.controller.ts";
+import * as refreshTokenController from "../module/user/refresh-token.controller.ts";
+import { authenticate } from "../middleware/authenticate.ts";
+import { authorize } from "../middleware/authorization.ts";
+import { ROLES } from "../../packages/shared/constants/role.ts";
+import { authLimiter } from "../middleware/rateLimmter.ts";
 
 const router = Router();
 

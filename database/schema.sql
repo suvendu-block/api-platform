@@ -48,3 +48,53 @@ CREATE TABLE IF NOT EXISTS organization_members (
 
 CREATE INDEX IF NOT EXISTS idx_organization_members_org_id ON organization_members(organization_id);
 CREATE INDEX IF NOT EXISTS idx_organization_members_user_id ON organization_members(user_id);
+
+CREATE TABLE IF NOT EXISTS apis (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name VARCHAR(255) NOT NULL,
+  description TEXT,
+  slug VARCHAR(100) UNIQUE NOT NULL,
+  organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  owner_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  base_url VARCHAR(500) NOT NULL,
+  is_published BOOLEAN DEFAULT FALSE,
+  is_active BOOLEAN DEFAULT TRUE,
+  category VARCHAR(100),
+  tags TEXT[],
+  health_check_path VARCHAR(200) DEFAULT '/health',
+  health_check_interval INTEGER DEFAULT 60,
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW(),
+  deleted_at TIMESTAMP NULL
+);
+
+CREATE TABLE IF NOT EXISTS api_versions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  api_id UUID NOT NULL REFERENCES apis(id) ON DELETE CASCADE,
+  version VARCHAR(50) NOT NULL,
+  description TEXT,
+  is_default BOOLEAN DEFAULT FALSE,
+  openapi_spec JSONB,
+  created_at TIMESTAMP DEFAULT NOW(),
+  UNIQUE(api_id, version)
+);
+
+CREATE TABLE IF NOT EXISTS api_endpoints (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  api_id UUID NOT NULL REFERENCES apis(id) ON DELETE CASCADE,
+  version_id UUID REFERENCES api_versions(id) ON DELETE CASCADE,
+  path VARCHAR(500) NOT NULL,
+  method VARCHAR(20) NOT NULL,
+  description TEXT,
+  upstream_path VARCHAR(500) NOT NULL,
+  upstream_method VARCHAR(20) NOT NULL,
+  is_active BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP DEFAULT NOW(),
+  UNIQUE(api_id, version_id, path, method)
+);
+
+CREATE INDEX IF NOT EXISTS idx_apis_organization_id ON apis(organization_id);
+CREATE INDEX IF NOT EXISTS idx_apis_owner_id ON apis(owner_id);
+CREATE INDEX IF NOT EXISTS idx_api_versions_api_id ON api_versions(api_id);
+CREATE INDEX IF NOT EXISTS idx_api_endpoints_api_id ON api_endpoints(api_id);
+CREATE INDEX IF NOT EXISTS idx_api_endpoints_version_id ON api_endpoints(version_id);

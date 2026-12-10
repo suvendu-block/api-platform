@@ -48,9 +48,8 @@ Build a production-grade API Gateway and Developer Platform inspired by Kong and
 
 ## Phase 2 — Organization & Access Control
 
-- [ ] Create organization management
-- [ ] Create organization management
-- [ ] Add organization member invitations
+- [x] Create organization management
+- [x] Add organization member invitations
 - [ ] Implement multi-tenant architecture
 - [ ] Create roles: Owner, Admin, Developer, Viewer
 - [ ] Implement RBAC permissions
@@ -60,14 +59,14 @@ Build a production-grade API Gateway and Developer Platform inspired by Kong and
 
 ## Phase 3 — API Management
 
-- [ ] Register a new API
-- [ ] Create API endpoint configurations
-- [ ] Configure upstream base URLs
-- [ ] Configure HTTP methods and paths
-- [ ] Add API categories and tags
-- [ ] Implement API publishing and unpublishing
-- [ ] Implement API versioning
-- [ ] Import OpenAPI specifications
+- [x] Register a new API
+- [x] Create API endpoint configurations
+- [x] Configure upstream base URLs
+- [x] Configure HTTP methods and paths
+- [x] Add API categories and tags
+- [x] Implement API publishing and unpublishing
+- [x] Implement API versioning
+- [x] Import OpenAPI specifications
 - [ ] Generate API documentation
 - [ ] Add API health status
 
