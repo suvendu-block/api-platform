@@ -98,3 +98,46 @@ CREATE INDEX IF NOT EXISTS idx_apis_owner_id ON apis(owner_id);
 CREATE INDEX IF NOT EXISTS idx_api_versions_api_id ON api_versions(api_id);
 CREATE INDEX IF NOT EXISTS idx_api_endpoints_api_id ON api_endpoints(api_id);
 CREATE INDEX IF NOT EXISTS idx_api_endpoints_version_id ON api_endpoints(version_id);
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+  organization_id UUID REFERENCES organizations(id) ON DELETE SET NULL,
+  action VARCHAR(100) NOT NULL,
+  resource_type VARCHAR(50) NOT NULL,
+  resource_id UUID,
+  details JSONB,
+  ip_address VARCHAR(45),
+  user_agent TEXT,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_audit_logs_user_id ON audit_logs(user_id);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_organization_id ON audit_logs(organization_id);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_action ON audit_logs(action);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON audit_logs(created_at);
+
+CREATE TABLE IF NOT EXISTS organization_settings (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  key VARCHAR(100) NOT NULL,
+  value JSONB NOT NULL DEFAULT '{}',
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW(),
+  UNIQUE(organization_id, key)
+);
+
+CREATE INDEX IF NOT EXISTS idx_organization_settings_org_id ON organization_settings(organization_id);
+
+CREATE TABLE IF NOT EXISTS api_health (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  api_id UUID NOT NULL REFERENCES apis(id) ON DELETE CASCADE,
+  status VARCHAR(20) NOT NULL,
+  response_time INTEGER,
+  status_code INTEGER,
+  error_message TEXT,
+  checked_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_api_health_api_id ON api_health(api_id);
+CREATE INDEX IF NOT EXISTS idx_api_health_checked_at ON api_health(checked_at);

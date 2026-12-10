@@ -7,9 +7,13 @@ import pinoHttp from "pino-http";
 import pool from '../api platform/app/config/database.ts';
 import userRoutes from './app/routes/user.routes.ts';
 import organizationRoutes from './app/module/organization/organization.routes.ts';
+import organizationSettingsRoutes from './app/module/organization/organization-settings.routes.ts';
 import apiRoutes from './app/module/api/api.routes.ts';
+import auditLogRoutes from './app/module/audit-logs/audit-log.routes.ts';
+import apiHealthRoutes from './app/module/api-health/api-health.routes.ts';
 import { errorHandler } from './app/middleware/ErrorHandler.ts';
 import { logger } from './app/config/logger.ts';
+import { auditLogger } from './app/middleware/auditLogger.ts';
 
 
 dotenv.config();
@@ -21,6 +25,7 @@ app.use(helmet());
 app.use(cors());
 app.use(express.json());
 app.use(pinoHttp({ logger }));
+app.use(auditLogger);
 
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -33,7 +38,10 @@ const apiLimiter = rateLimit({
 
 app.use("/users", apiLimiter, userRoutes);
 app.use("/organizations", organizationRoutes);
+app.use("/organizations/:organizationId/settings", organizationSettingsRoutes);
 app.use("/apis", apiRoutes);
+app.use("/audit-logs", auditLogRoutes);
+app.use("/apis/:apiId/health", apiHealthRoutes);
 
 app.use(errorHandler);
 

@@ -28,4 +28,12 @@ router.get("/:id/versions", authenticate, apiController.listAPIVersions);
 router.post("/:id/endpoints", authenticate, apiController.createAPIEndpoint);
 router.get("/:id/endpoints", authenticate, apiController.listAPIEndpoints);
 
+// API Documentation
+router.get("/:id/documentation", authenticate, apiController.getApiDocumentation);
+router.get(
+  "/:id/versions/:versionId/documentation",
+  authenticate,
+  apiController.getApiVersionDocumentation
+);
+
 export default router;

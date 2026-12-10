@@ -322,3 +322,49 @@ export async function listAPIEndpoints(
     next(error);
   }
 }
+
+// Get API documentation (OpenAPI spec)
+export async function getApiDocumentation(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    if (!validateRequest(apiIdSchema, { params: req.params }, res)) return;
+
+    const docs = await apiService.getApiDocumentation(req.params.id as string);
+
+    return res.status(200).json({
+      success: true,
+      message: "API documentation fetched successfully",
+      data: docs,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// Get API version documentation (OpenAPI spec)
+export async function getApiVersionDocumentation(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    if (!validateRequest(apiIdSchema, { params: req.params }, res)) return;
+    if (!validateRequest(versionIdSchema, { params: req.params }, res)) return;
+
+    const docs = await apiService.getApiVersionDocumentation(
+      req.params.id as string,
+      req.params.versionId as string
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "API version documentation fetched successfully",
+      data: docs,
+    });
+  } catch (error) {
+    next(error);
+  }
+}

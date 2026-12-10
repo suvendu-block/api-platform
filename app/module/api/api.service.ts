@@ -242,3 +242,64 @@ export async function listAPIEndpoints(apiId: string): Promise<APIEndpoint[]> {
 
   return apiRepository.findAPIEndpoints(apiId);
 }
+
+
+/**
+ * Get the OpenAPI spec for an API (default version).
+ */
+export async function getApiDocumentation(apiId: string): Promise<{
+  api: API;
+  version: APIVersion | null;
+  spec: any | null;
+}> {
+
+  const api = await apiRepository.findAPIById(apiId);
+
+  if (!api) {
+    throw new AppError("API not found", HTTP_STATUS.NOT_FOUND);
+  }
+
+  const versions = await apiRepository.findAPIVersions(apiId);
+
+  const defaultVersion = versions.find((v) => v.is_default);
+  const version = defaultVersion ?? versions[0] ?? null;
+
+  return {
+    api,
+    version,
+    spec: version?.openapi_spec ?? null,
+  };
+}
+
+
+/**
+ * Get the OpenAPI spec for a specific API version.
+ */
+export async function getApiVersionDocumentation(
+  apiId: string,
+  versionId: string
+): Promise<{
+  api: API;
+  version: APIVersion;
+  spec: any | null;
+}> {
+
+  const api = await apiRepository.findAPIById(apiId);
+
+  if (!api) {
+    throw new AppError("API not found", HTTP_STATUS.NOT_FOUND);
+  }
+
+  const version = await apiRepository.findAPIVersionById(versionId);
+
+  if (!version || version.api_id !== apiId) {
+    throw new AppError("API version not found", HTTP_STATUS.NOT_FOUND);
+  }
+
+  return {
+    api,
+    version,
+    spec: version.openapi_spec ?? null,
+  };
+}
+
