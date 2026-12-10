@@ -4,7 +4,7 @@ const BASE_URL = "http://localhost:5000";
 
 test.describe("User API", () => {
   let createdUserId: string;
-
+  
   test("POST /users/register - registers a new user", async ({ request }) => {
     const response = await request.post(`${BASE_URL}/users/register`, {
       data: {

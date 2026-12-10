@@ -1,8 +1,13 @@
 import express from "express";
 import dotenv from "dotenv";
+import helmet from "helmet";
+import cors from "cors";
+import rateLimit from "express-rate-limit";
+import pinoHttp from "pino-http";
 import pool from '../api platform/app/config/database.ts';
 import userRoutes from './app/routes/user.routes.ts';
 import { errorHandler } from './app/middleware/ErrorHandler.ts';
+import { logger } from './app/config/logger.ts';
 
 
 dotenv.config();
@@ -10,9 +15,21 @@ dotenv.config();
 
 const app = express();
 
+app.use(helmet());
+app.use(cors());
 app.use(express.json());
+app.use(pinoHttp({ logger }));
 
-app.use("/users", userRoutes);
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  message: {
+    success: false,
+    message: "Too many requests, please try again later",
+  },
+});
+
+app.use("/users", apiLimiter, userRoutes);
 
 app.use(errorHandler);
 
@@ -36,7 +53,6 @@ const serverStart = async () => {
 
 /// server start call
 serverStart();
-
 
 
 /// db connection test function
