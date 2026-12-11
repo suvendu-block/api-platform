@@ -4,13 +4,13 @@ import * as refreshTokenController from "../modules/user/refresh-token.controlle
 import { authenticate } from "../middleware/authenticate.ts";
 import { authorize } from "../middleware/authorization.ts";
 import { ROLES } from "../../../../packages/shared/src/constants/role.ts";
-import { authLimiter } from "../middleware/rateLimmter.ts";
+import { authRateLimit } from "../middleware/rateLimmter.ts";
 
 const router = Router();
 
 // Public
 router.post("/register", userController.registerUser);
-router.post("/login", authLimiter, userController.loginUser);
+router.post("/login", authRateLimit, userController.loginUser);
 
 // Refresh token rotation
 router.post(

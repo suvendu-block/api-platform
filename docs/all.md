@@ -125,30 +125,30 @@ api-platform/
 
 ## Phase 5 — API Gateway Core
 
-- [ ] Build HTTP reverse proxy
-- [ ] Implement dynamic route resolution
-- [ ] Forward requests to upstream APIs
-- [ ] Forward upstream responses to clients
-- [ ] Implement path-based routing
-- [ ] Implement host-based routing
-- [ ] Implement HTTP method matching
-- [ ] Add request header transformation
-- [ ] Add response header transformation
-- [ ] Implement request body size limits
-- [ ] Implement upstream timeout handling
+- [x] Build HTTP reverse proxy
+- [x] Implement dynamic route resolution
+- [x] Forward requests to upstream APIs
+- [x] Forward upstream responses to clients
+- [x] Implement path-based routing
+- [x] Implement host-based routing
+- [x] Implement HTTP method matching
+- [x] Add request header transformation
+- [x] Add response header transformation
+- [x] Implement request body size limits
+- [x] Implement upstream timeout handling
 
 ## Phase 6 — Rate Limiting & Caching
 
-- [ ] Implement fixed-window rate limiting
-- [ ] Implement token bucket algorithm
-- [ ] Implement sliding-window rate limiting
-- [ ] Add Redis-based distributed rate limiting
-- [ ] Add per-API-key limits
-- [ ] Add per-organization limits
-- [ ] Add per-endpoint limits
-- [ ] Implement burst traffic protection
-- [ ] Implement response caching
-- [ ] Add cache invalidation
+- [x] Implement fixed-window rate limiting
+- [x] Implement token bucket algorithm
+- [x] Implement sliding-window rate limiting
+- [x] Add Redis-based distributed rate limiting
+- [x] Add per-API-key limits
+- [x] Add per-organization limits
+- [x] Add per-endpoint limits
+- [x] Implement burst traffic protection
+- [x] Implement response caching
+- [x] Add cache invalidation
 
 ## Phase 7 — Usage Tracking & Analytics
 
@@ -239,6 +239,67 @@ api-platform/
 - [ ] Configure Terraform infrastructure
 - [ ] Deploy using Kubernetes
 - [ ] Perform load and stress testing
+
+---
+
+## Testing
+
+All API endpoints are covered by Playwright integration tests under `test/`.
+
+**Test suite (44 tests):**
+- `test/api.test.ts` — API Management API (register, update, publish/unpublish, versions, endpoints, soft delete)
+- `test/api-keys.test.ts` — API Key Management API (create, validate, revoke, rotate, auth)
+- `test/user.test.ts` — User API (register, login, profile, change password, auth guards)
+- `test/organization.test.ts` — Organization API (create, update, delete, auth guards)
+
+**Run tests:**
+```bash
+bun x playwright test --workers=1
+```
+
+**Typecheck:**
+```bash
+bun check
+```
+
+## API Routes
+
+### User Routes (`POST /users`)
+- `POST /users/register` — Register a new user
+- `POST /users/login` — Login and receive JWT tokens
+- `GET /users/:id` — Get user profile (authenticated)
+- `PUT /users/:id` — Update user (authenticated)
+- `DELETE /users/:id` — Delete user (authenticated)
+- `PUT /users/:id/change-password` — Change password (authenticated)
+
+### Organization Routes (`/organizations`)
+- `POST /organizations` — Create organization (authenticated)
+- `GET /organizations/:id` — Get organization (authenticated)
+- `PUT /organizations/:id` — Update organization (authenticated)
+- `DELETE /organizations/:id` — Soft delete organization (authenticated)
+
+### API Routes (`/apis`)
+- `POST /apis` — Register API (authenticated)
+- `GET /apis/:id` — Get API by ID (authenticated)
+- `GET /apis/published` — List published APIs
+- `PUT /apis/:id` — Update API (authenticated)
+- `DELETE /apis/:id` — Soft delete API (authenticated)
+- `POST /apis/:id/publish` — Publish API
+- `POST /apis/:id/unpublish` — Unpublish API
+- `POST /apis/:id/versions` — Create API version
+- `GET /apis/:id/versions` — List API versions
+- `POST /apis/:id/endpoints` — Create API endpoint
+- `GET /apis/:id/endpoints` — List API endpoints
+
+### API Key Routes (`/api-keys`)
+- `POST /api-keys` — Create API key (authenticated)
+- `GET /api-keys` — List API keys (authenticated)
+- `GET /api-keys/:id` — Get API key by ID (authenticated)
+- `PUT /api-keys/:id` — Update API key (authenticated)
+- `DELETE /api-keys/:id` — Revoke API key (authenticated)
+
+### API Health Routes
+- `GET /health` — Health check
 
 ---
 

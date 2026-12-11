@@ -20,6 +20,8 @@ const envSchema = z.object({
   
   REDIS_PASSWORD: z.string().min(32),
 
+  REDIS_URL: z.string().url().optional(),
+
 
   LOG_LEVEL: z
     .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
