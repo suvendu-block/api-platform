@@ -1,5 +1,6 @@
 import { logger } from "../../../packages/logger/src/logger.ts";
 import pool from "../../../packages/database/src/connection.ts";
+import { aggregateUsage } from "../../control-plane/src/modules/analytics/analytics.service.ts";
 
 
 interface Job {
@@ -20,6 +21,8 @@ interface Job {
  */
 class JobProcessor {
   private running = false;
+  private lastAggregationAt = 0;
+  private static readonly AGGREGATION_INTERVAL_MS = 60_000;
 
   async start() {
     this.running = true;
@@ -31,6 +34,7 @@ class JobProcessor {
         if (job) {
           await this.processJob(job);
         }
+        await this.runPeriodicAggregation();
       } catch (error) {
         logger.error(`Job processor error: ${error instanceof Error ? error.message : String(error)}`);
       }
@@ -88,9 +92,33 @@ class JobProcessor {
     }
   }
 
+  private async runPeriodicAggregation() {
+    const now = Date.now();
+    if (now - this.lastAggregationAt < JobProcessor.AGGREGATION_INTERVAL_MS) {
+      return;
+    }
+    this.lastAggregationAt = now;
+
+    try {
+      const result = await aggregateUsage();
+      logger.info(
+        `Periodic usage aggregation wrote ${result.rows_written} summary rows (${result.from} to ${result.to})`
+      );
+    } catch (error) {
+      logger.error(
+        `Periodic usage aggregation failed: ${error instanceof Error ? error.message : String(error)}`
+      );
+    }
+  }
+
   private async processUsageAnalytics(job: Job) {
-    // Aggregate API usage metrics
-    logger.info("Processing usage analytics job");
+    const from = typeof job.payload?.from === "string" ? job.payload.from : undefined;
+    const to = typeof job.payload?.to === "string" ? job.payload.to : undefined;
+    const result = await aggregateUsage(from, to);
+    this.lastAggregationAt = Date.now();
+    logger.info(
+      `Usage analytics job aggregated ${result.rows_written} summary rows (${result.from} to ${result.to})`
+    );
   }
 
   private async processWebhookDelivery(job: Job) {

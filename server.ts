@@ -11,9 +11,11 @@ import apiRoutes from "./apps/control-plane/src/routes/api.routes.ts";
 import auditLogRoutes from "./apps/control-plane/src/routes/audit-logs.routes.ts";
 import apiHealthRoutes from "./apps/control-plane/src/routes/api-health.routes.ts";
 import apiKeyRoutes from "./apps/control-plane/src/routes/api-keys.routes.ts";
+import analyticsRoutes from "./apps/control-plane/src/routes/analytics.routes.ts";
 import { errorHandler } from "./apps/control-plane/src/middleware/ErrorHandler.ts";
 import { logger } from "./packages/logger/src/logger.ts";
 import { auditLogger } from "./apps/control-plane/src/middleware/auditLogger.ts";
+import { usageTracking } from "./apps/control-plane/src/middleware/usageTracking.ts";
 import { connectRedis, disconnectRedis, redisConnected } from "./packages/redis/src/connection.ts";
 import {
   globalRateLimit,
@@ -36,6 +38,9 @@ app.use(express.json());
 app.use(pinoHttp({ logger }));
 app.use(auditLogger);
 
+// Phase 7: capture usage metadata for analytics (fire-and-forget on finish)
+app.use(usageTracking);
+
 // Global rate limiter (applies to all routes)
 app.use(globalRateLimit);
 
@@ -49,6 +54,7 @@ app.use("/apis", apiKeyRateLimit, endpointRateLimit, apiRoutes);
 app.use("/audit-logs", organizationRateLimit, auditLogRoutes);
 app.use("/apis/:apiId/health", apiHealthRoutes);
 app.use("/api-keys", apiKeyRateLimit, apiKeyRoutes);
+app.use("/analytics", analyticsRoutes);
 
 app.use(errorHandler);
 

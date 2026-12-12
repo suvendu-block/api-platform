@@ -15,7 +15,7 @@
 Error: expect(received).toBe(expected) // Object.is equality
 
 Expected: 200
-Received: 400
+Received: 403
 ```
 
 # Test source
