@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   postgres:
     image: postgres:15-alpine
@@ -29,9 +27,25 @@ services:
       timeout: 5s
       retries: 5
 
+  # Optional message broker (event outbox remains the source of truth;
+  # RabbitMQ is available for external consumers via the messaging profile).
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    profiles: ["messaging"]
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   api-platform:
     build:
-      context: ..
+      context: ../..
       dockerfile: infrastructure/docker/Dockerfile
     ports:
       - "5000:5000"
@@ -39,7 +53,11 @@ services:
       - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/api_platform
       - JWT_ACCESS_SECRET=your-access-secret-min-32-chars-here
       - JWT_REFRESH_SECRET=your-refresh-secret-min-32-chars-here
-      - CLIENT_URL=http://localhost:3000
+      - CLIENT_URL=http://localhost:5173
+      - REDIS_URL=redis://redis:6379
+      - REDIS_PASSWORD=your-redis-password-min-32-chars-here
+      - INTERNAL_SERVICE_SECRET=change-me-internal-secret
+      - BILLING_WEBHOOK_SECRET=whsec_change_me_in_production
       - LOG_LEVEL=info
       - NODE_ENV=development
     depends_on:
@@ -48,6 +66,83 @@ services:
       redis:
         condition: service_healthy
 
+  gateway:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile
+    command: ["bun", "run", "apps/gateway/src/index.ts"]
+    ports:
+      - "8080:8080"
+    environment:
+      - CLIENT_URL=http://localhost:5173
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/api_platform
+      - JWT_ACCESS_SECRET=your-access-secret-min-32-chars-here
+      - JWT_REFRESH_SECRET=your-refresh-secret-min-32-chars-here
+      - REDIS_PASSWORD=your-redis-password-min-32-chars-here
+      - NODE_ENV=development
+    depends_on:
+      - api-platform
+
+  worker:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile
+    command: ["bun", "run", "apps/worker/src/index.ts"]
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/api_platform
+      - JWT_ACCESS_SECRET=your-access-secret-min-32-chars-here
+      - JWT_REFRESH_SECRET=your-refresh-secret-min-32-chars-here
+      - CLIENT_URL=http://localhost:5173
+      - REDIS_URL=redis://redis:6379
+      - REDIS_PASSWORD=your-redis-password-min-32-chars-here
+      - INTERNAL_SERVICE_SECRET=change-me-internal-secret
+      - BILLING_WEBHOOK_SECRET=whsec_change_me_in_production
+      - NODE_ENV=development
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  developer-portal:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile
+    command: ["bun", "run", "apps/developer-portal/src/index.ts"]
+    ports:
+      - "5173:5173"
+    environment:
+      - PORTAL_PORT=5173
+      - CONTROL_PLANE_URL=http://localhost:5000
+      - NODE_ENV=development
+    depends_on:
+      - api-platform
+
+  prometheus:
+    image: prom/prometheus:latest
+    profiles: ["observability"]
+    ports:
+      - "9090:9090"
+    volumes:
+      - ../grafana/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+
+  grafana:
+    image: grafana/grafana:latest
+    profiles: ["observability"]
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - ../grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
 volumes:
   postgres_data:
   redis_data:
+  rabbitmq_data:
+  prometheus_data:
+  grafana_data:

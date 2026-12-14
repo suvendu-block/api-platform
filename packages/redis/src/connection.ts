@@ -11,6 +11,25 @@ export const redis = new Redis(env.REDIS_URL ?? "redis://localhost:6379", {
 
 
 let redisConnected = false;
+let redisUnavailableLogged = false;
+
+
+/**
+ * Redis is optional: rate limiting and response caching fall back to
+ * permissive mode while it's unavailable. Log the first failure only and
+ * swallow the rest so ioredis doesn't flood the console with
+ * "[ioredis] Unhandled error event" on every reconnect attempt.
+ */
+function logRedisUnavailable(err?: unknown) {
+  if (redisUnavailableLogged) return;
+  redisUnavailableLogged = true;
+  const reason = err instanceof Error ? ` (${err.message})` : "";
+  console.log(
+    `Redis unavailable${reason} - rate limiting will fall back to permissive mode`
+  );
+}
+
+redis.on("error", logRedisUnavailable);
 
 
 export async function connectRedis() {
@@ -20,7 +39,7 @@ export async function connectRedis() {
     console.log("Redis connected");
   } catch (err) {
     redisConnected = false;
-    console.log("Redis unavailable - rate limiting will fall back to permissive mode");
+    logRedisUnavailable(err);
   }
 }
 

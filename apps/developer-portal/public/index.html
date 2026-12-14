@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API Platform Developer Portal</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>API Platform Developer Portal</h1>
+    <nav>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#apis">APIs</a>
+      <a href="#playground">Playground</a>
+      <a href="#docs">Docs</a>
+      <a href="#onboarding">Getting Started</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="auth">
+      <h2>Access Token</h2>
+      <p>Paste a JWT access token (from <code>POST /users/login</code>). It is stored only in your browser.</p>
+      <input id="token" type="password" placeholder="Bearer token" />
+      <button id="save-token">Save token</button>
+      <span id="auth-status"></span>
+    </section>
+
+    <section id="dashboard">
+      <h2>Dashboard — Usage Overview</h2>
+      <button id="load-overview">Load overview</button>
+      <pre id="overview-output">Not loaded yet.</pre>
+    </section>
+
+    <section id="apis">
+      <h2>Published APIs</h2>
+      <button id="load-apis">Load APIs</button>
+      <pre id="apis-output">Not loaded yet.</pre>
+    </section>
+
+    <section id="api-keys">
+      <h2>My API Keys</h2>
+      <button id="load-keys">Load API keys</button>
+      <pre id="keys-output">Not loaded yet.</pre>
+    </section>
+
+    <section id="subscription">
+      <h2>Subscription</h2>
+      <label>Organization ID
+        <input id="sub-org" type="text" size="38" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" />
+      </label>
+      <button id="load-subscription">Load subscription</button>
+      <pre id="subscription-output">Not loaded yet.</pre>
+      <p><strong>Rate limits:</strong> global 200 requests / 15 min per IP, API-key 1000 / hour,
+      organization 5000 / hour, endpoint 100 / minute. Responses include
+      <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code> and <code>X-RateLimit-Reset</code> headers;
+      plan quotas are enforced by the billing quota guard (HTTP 429 when exceeded).</p>
+    </section>
+
+    <section id="playground">
+      <h2>API Playground</h2>
+      <label>Method
+        <select id="pg-method">
+          <option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option>
+        </select>
+      </label>
+      <label>Path
+        <input id="pg-path" type="text" value="/analytics/overview" size="40" />
+      </label>
+      <label>Body (JSON, optional)
+        <textarea id="pg-body" rows="4" cols="60"></textarea>
+      </label>
+      <button id="pg-send">Send request</button>
+      <pre id="pg-output">No request sent yet.</pre>
+    </section>
+
+    <section id="docs">
+      <h2>API Documentation</h2>
+      <ul>
+        <li><code>POST /users/register</code> · <code>POST /users/login</code> — accounts &amp; sessions</li>
+        <li><code>/organizations</code> — tenants, members, settings</li>
+        <li><code>GET /apis/published</code> — public API catalog</li>
+        <li><code>/api-keys</code> — developer keys &amp; scopes</li>
+        <li><code>/analytics/*</code> — usage, latency, bandwidth, history</li>
+        <li><code>/events</code> — outbox events, processing, dead letters</li>
+        <li><code>/webhooks</code> — signed webhook deliveries &amp; retries</li>
+        <li><code>/notifications</code> — in-app &amp; email notifications</li>
+        <li><code>/billing/plans|subscriptions|invoices</code> — plans, quotas, invoices</li>
+        <li><code>GET /metrics</code> — Prometheus metrics</li>
+      </ul>
+    </section>
+
+    <section id="onboarding">
+      <h2>Getting Started</h2>
+      <ol>
+        <li>Register: <code>POST /users/register</code> with name, email, password.</li>
+        <li>Log in and paste the access token above.</li>
+        <li>Create an organization: <code>POST /organizations</code>.</li>
+        <li>Register an API under your organization and publish it.</li>
+        <li>Create an API key, subscribe to a plan under Billing, and monitor usage in Analytics.</li>
+      </ol>
+      <h3>Changelog</h3>
+      <ul>
+        <li><strong>Phase 13</strong> — Prometheus metrics, Grafana dashboard, Kubernetes manifests, Terraform scaffold, k6 load test.</li>
+        <li><strong>Phase 12</strong> — Correlation IDs, W3C tracing, circuit breakers, internal service auth.</li>
+        <li><strong>Phase 11</strong> — Developer portal dashboard, docs and playground.</li>
+        <li><strong>Phase 10</strong> — Subscription plans, quotas, invoices and payment webhooks.</li>
+        <li><strong>Phase 9</strong> — Signed webhooks with retries and notifications.</li>
+        <li><strong>Phase 8</strong> — Transactional event outbox with DLQ and scheduled jobs.</li>
+        <li><strong>Phase 7</strong> — Usage tracking and analytics APIs.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

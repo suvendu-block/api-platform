@@ -1,6 +1,10 @@
-// Developer Portal - Dashboard for API developers
-// This is a placeholder for a frontend application (React/Vue/etc.)
-// that would interact with the control plane API.
+import express from "express";
+import path from "path";
+import { logger } from "../../../packages/logger/src/logger.ts";
+
+// Developer Portal - Dashboard for API developers.
+// Serves the static portal in ./public and can also be mounted on the
+// control plane at /portal (see server.ts). Standalone: bun run this file.
 
 export const developerPortalConfig = {
   title: "API Platform Developer Portal",
@@ -12,7 +16,26 @@ export const developerPortalConfig = {
     "usage_analytics",
     "subscription_management",
     "webhook_configuration",
+    "event_monitoring",
+    "billing_dashboard",
   ],
 };
 
-console.log("Developer Portal initialized", developerPortalConfig);
+export function createPortalApp() {
+  const app = express();
+  app.use(express.static(path.resolve("apps/developer-portal/public")));
+  app.get("/health", (_req, res) => {
+    res.status(200).json({ success: true, message: "Developer portal is healthy" });
+  });
+  return app;
+}
+
+const entryPoint = (process.argv[1] ?? "").replace(/\\/g, "/");
+const isMain = entryPoint.endsWith("apps/developer-portal/src/index.ts");
+if (isMain) {
+  const PORT = Number(process.env.PORTAL_PORT || 5173);
+  const app = createPortalApp();
+  app.listen(PORT, () => {
+    logger.info(`Developer Portal running on port ${PORT}`);
+  });
+}

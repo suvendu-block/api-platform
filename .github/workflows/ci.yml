@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_DB: api_platform
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+
+    env:
+      NODE_ENV: test
+      PORT: "5000"
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/api_platform
+      JWT_ACCESS_SECRET: ci-access-secret-at-least-32-characters
+      JWT_REFRESH_SECRET: ci-refresh-secret-at-least-32-characters
+      CLIENT_URL: http://localhost:5173
+      REDIS_URL: redis://localhost:6379
+      REDIS_PASSWORD: ci-redis-password-at-least-32-characters
+      INTERNAL_SERVICE_SECRET: ci-internal-secret
+      BILLING_WEBHOOK_SECRET: whsec_ci_test_only
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Install Playwright browsers
+        run: bun x playwright install --with-deps chromium
+
+      - name: Start control plane
+        run: |
+          nohup bun run server.ts > server.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:5000/health; then exit 0; fi
+            sleep 1
+          done
+          cat server.log
+          exit 1
+
+      - name: Run Playwright tests
+        run: bun x playwright test --workers=1

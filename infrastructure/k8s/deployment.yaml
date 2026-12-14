@@ -1,0 +1,149 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: control-plane
+  namespace: api-platform
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: control-plane
+  template:
+    metadata:
+      labels:
+        app: control-plane
+    spec:
+      containers:
+        - name: control-plane
+          image: api-platform:latest
+          imagePullPolicy: IfNotPresent
+          command: ["bun", "run", "server.ts"]
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - configMapRef:
+                name: api-platform-config
+            - secretRef:
+                name: api-platform-secrets
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway
+  namespace: api-platform
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: gateway
+  template:
+    metadata:
+      labels:
+        app: gateway
+    spec:
+      containers:
+        - name: gateway
+          image: api-platform:latest
+          imagePullPolicy: IfNotPresent
+          command: ["bun", "run", "apps/gateway/src/index.ts"]
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: api-platform-config
+            - secretRef:
+                name: api-platform-secrets
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: api-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      containers:
+        - name: worker
+          image: api-platform:latest
+          imagePullPolicy: IfNotPresent
+          command: ["bun", "run", "apps/worker/src/index.ts"]
+          envFrom:
+            - configMapRef:
+                name: api-platform-config
+            - secretRef:
+                name: api-platform-secrets
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: developer-portal
+  namespace: api-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: developer-portal
+  template:
+    metadata:
+      labels:
+        app: developer-portal
+    spec:
+      containers:
+        - name: developer-portal
+          image: api-platform:latest
+          imagePullPolicy: IfNotPresent
+          command: ["bun", "run", "apps/developer-portal/src/index.ts"]
+          ports:
+            - containerPort: 5173
+          envFrom:
+            - configMapRef:
+                name: api-platform-config
+            - secretRef:
+                name: api-platform-secrets
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi

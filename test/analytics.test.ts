@@ -267,7 +267,11 @@ test.describe("Phase 7 — Usage Tracking & Analytics API", () => {
     expect(sumBody.data.length).toBeGreaterThanOrEqual(1);
     const keysRow = sumBody.data.find((row: any) => row.endpoint === "/api-keys");
     expect(keysRow).toBeDefined();
-    expect(keysRow.request_count).toBeGreaterThanOrEqual(5);
+    // Summaries are dimensional (org/user/status/...), so sum across rows for the endpoint
+    const totalKeys = sumBody.data
+      .filter((row: any) => row.endpoint === "/api-keys")
+      .reduce((sum: number, row: any) => sum + row.request_count, 0);
+    expect(totalKeys).toBeGreaterThanOrEqual(5);
     expect(keysRow.p95_latency_ms).not.toBeNull();
   });
 

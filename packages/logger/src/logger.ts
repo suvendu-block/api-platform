@@ -23,7 +23,13 @@ export const logger = pino({
   redact: [
     "req.headers.authorization",
     "req.headers.cookie",
+    "req.headers.x-api-key",
+    "req.headers.x-internal-secret",
+    "req.headers.x-billing-signature",
     "req.body.password",
     "req.body.password_hash",
+    "req.body.secret",
+    "req.body.signing_secret",
+    "req.body.plain_text",
   ],
 });

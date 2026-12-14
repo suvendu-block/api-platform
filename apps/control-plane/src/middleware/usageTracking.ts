@@ -29,7 +29,7 @@ function normalizeEndpoint(path: string): string {
 
 
 function extractApiId(req: TrackedRequest, fullPath: string): string | null {
-  const params = req.params as Record<string, string | undefined>;
+  const params = (req.params ?? {}) as Record<string, string | undefined>;
   if (isUuid(params.apiId)) return params.apiId;
 
   // Routes are mounted as /apis/:id/... so the second segment may be an api id
@@ -70,9 +70,14 @@ export function usageTracking(
   res: Response,
   next: NextFunction
 ) {
-  // Skip analytics queries themselves and health checks
+  // Skip analytics queries themselves, metrics/internal endpoints,
+  // portal assets, billing provider callbacks, and health checks.
   if (
     req.path.startsWith("/analytics") ||
+    req.path.startsWith("/metrics") ||
+    req.path.startsWith("/internal") ||
+    req.path.startsWith("/portal") ||
+    req.path.startsWith("/billing/webhook") ||
     req.path === "/health" ||
     req.path === "/favicon.ico"
   ) {
@@ -93,7 +98,8 @@ export function usageTracking(
   };
 
   res.on("finish", () => {
-    const latencyMs = Date.now() - startTime;
+    try {
+      const latencyMs = Date.now() - startTime;
 
     const contentLength = req.headers["content-length"];
     const requestBytes = contentLength
@@ -131,6 +137,10 @@ export function usageTracking(
       .catch(() => {
         // Ignore errors from usage tracking
       });
+    } catch {
+      // Tracking must never crash the server (e.g. req.params may be
+      // undefined for unmatched routes).
+    }
   });
 
   next();

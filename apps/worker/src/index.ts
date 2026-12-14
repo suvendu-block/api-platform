@@ -1,6 +1,15 @@
 import { logger } from "../../../packages/logger/src/logger.ts";
 import pool from "../../../packages/database/src/connection.ts";
 import { aggregateUsage } from "../../control-plane/src/modules/analytics/analytics.service.ts";
+import {
+  processPendingEvents,
+  runScheduledJob,
+} from "../../control-plane/src/modules/events/event.service.ts";
+import {
+  generateDueInvoices,
+  generateInvoice,
+} from "../../control-plane/src/modules/billing/billing.service.ts";
+import * as webhookService from "../../control-plane/src/modules/webhooks/webhook.service.ts";
 
 
 interface Job {
@@ -22,7 +31,11 @@ interface Job {
 class JobProcessor {
   private running = false;
   private lastAggregationAt = 0;
+  private lastEventProcessingAt = 0;
+  private lastBillingAt = 0;
   private static readonly AGGREGATION_INTERVAL_MS = 60_000;
+  private static readonly EVENT_INTERVAL_MS = 15_000;
+  private static readonly BILLING_INTERVAL_MS = 300_000;
 
   async start() {
     this.running = true;
@@ -35,6 +48,8 @@ class JobProcessor {
           await this.processJob(job);
         }
         await this.runPeriodicAggregation();
+        await this.runPeriodicEventProcessing();
+        await this.runPeriodicBilling();
       } catch (error) {
         logger.error(`Job processor error: ${error instanceof Error ? error.message : String(error)}`);
       }
@@ -70,6 +85,12 @@ class JobProcessor {
           break;
         case "billing_invoice":
           await this.processBillingInvoice(job);
+          break;
+        case "billing_invoices":
+          await this.processBillingInvoice(job);
+          break;
+        case "event_processing":
+          await runScheduledJob("event_processing", async () => processPendingEvents(50));
           break;
         default:
           logger.warn(`Unknown job type: ${job.type}`);
@@ -111,6 +132,48 @@ class JobProcessor {
     }
   }
 
+  private async runPeriodicEventProcessing() {
+    const now = Date.now();
+    if (now - this.lastEventProcessingAt < JobProcessor.EVENT_INTERVAL_MS) {
+      return;
+    }
+    this.lastEventProcessingAt = now;
+
+    try {
+      const result = await runScheduledJob("event_processing", async () => {
+        return processPendingEvents(50);
+      });
+      if (result.processed > 0 || result.failed > 0 || result.dead_lettered > 0) {
+        logger.info(
+          `Processed outbox events: ${result.processed} processed, ${result.failed} failed, ${result.dead_lettered} dead-lettered`
+        );
+      }
+    } catch (error) {
+      logger.error(
+        `Periodic event processing failed: ${error instanceof Error ? error.message : String(error)}`
+      );
+    }
+  }
+
+  private async runPeriodicBilling() {
+    const now = Date.now();
+    if (now - this.lastBillingAt < JobProcessor.BILLING_INTERVAL_MS) {
+      return;
+    }
+    this.lastBillingAt = now;
+
+    try {
+      const result = await runScheduledJob("billing_invoices", async () => {
+        return generateDueInvoices();
+      });
+      logger.info(`Periodic billing generated ${result.generated} invoices`);
+    } catch (error) {
+      logger.error(
+        `Periodic billing failed: ${error instanceof Error ? error.message : String(error)}`
+      );
+    }
+  }
+
   private async processUsageAnalytics(job: Job) {
     const from = typeof job.payload?.from === "string" ? job.payload.from : undefined;
     const to = typeof job.payload?.to === "string" ? job.payload.to : undefined;
@@ -123,12 +186,37 @@ class JobProcessor {
 
   private async processWebhookDelivery(job: Job) {
     // Deliver webhook events to registered URLs
-    logger.info("Processing webhook delivery job");
+    const webhookId = typeof job.payload?.webhook_id === "string" ? job.payload.webhook_id : null;
+    if (!webhookId) {
+      logger.info("Processing webhook delivery job");
+      return;
+    }
+    const webhook = await webhookService.getWebhookById(webhookId);
+    const eventType =
+      typeof job.payload?.event_type === "string" ? job.payload.event_type : "webhook.test";
+    const payload =
+      job.payload?.payload && typeof job.payload.payload === "object"
+        ? job.payload.payload
+        : { event: eventType, job_id: job.id };
+    const delivery = await webhookService.deliverWebhook(webhook, {
+      eventType,
+      payload,
+      eventId: typeof job.payload?.event_id === "string" ? job.payload.event_id : null,
+    });
+    logger.info(`Webhook delivery ${delivery.id} finished with status ${delivery.status}`);
   }
 
   private async processBillingInvoice(job: Job) {
     // Generate billing invoices for API usage
-    logger.info("Processing billing invoice job");
+    const subscriptionId =
+      typeof job.payload?.subscription_id === "string" ? job.payload.subscription_id : null;
+    if (subscriptionId) {
+      const invoice = await generateInvoice(subscriptionId);
+      logger.info(`Generated invoice ${invoice.id} for subscription ${subscriptionId}`);
+      return;
+    }
+    const result = await generateDueInvoices();
+    logger.info(`Billing invoice job generated ${result.generated} invoices`);
   }
 }
 

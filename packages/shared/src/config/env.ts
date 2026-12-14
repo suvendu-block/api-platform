@@ -30,6 +30,10 @@ const envSchema = z.object({
   MAINTENANCE_MODE: z
     .enum(["true", "false"])
     .default("false"),
+
+  INTERNAL_SERVICE_SECRET: z.string().min(8).optional(),
+
+  BILLING_WEBHOOK_SECRET: z.string().min(8).optional(),
 });
 
 

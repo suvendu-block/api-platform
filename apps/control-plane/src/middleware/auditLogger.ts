@@ -9,8 +9,14 @@ export function auditLogger(
   res: Response,
   next: NextFunction
 ) {
-  // Skip logging for audit log endpoints themselves to avoid recursion
-  if (req.path.startsWith("/audit-logs")) {
+  // Skip logging for audit log endpoints themselves to avoid recursion,
+  // plus high-volume/non-user surfaces.
+  if (
+    req.path.startsWith("/audit-logs") ||
+    req.path.startsWith("/metrics") ||
+    req.path.startsWith("/internal") ||
+    req.path.startsWith("/portal")
+  ) {
     return next();
   }
 
